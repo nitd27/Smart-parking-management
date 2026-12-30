@@ -50,7 +50,7 @@
       .pin{animation:float 4s ease-in-out infinite}
       .drive{animation:drive 17s linear infinite}
       @keyframes float{50%{transform:translateY(-7px)}}
-      @keyframes drive{from{transform:translate(130px,65px)}to{transform:translate(-600px,-300px)}}
+      @keyframes drive{from{transform:translate(-370px,-185px)}to{transform:translate(180px,90px)}}
       @media(prefers-reduced-motion:reduce){.pin,.drive{animation:none}}
     </style>
   </defs>

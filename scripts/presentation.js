@@ -10,7 +10,7 @@ page.on('dialog', dialog => dialog.accept())
 page.setDefaultTimeout(9000)
 const click = name => page.getByRole('button', { name, exact: true }).click()
 const shot = async name => {
-  await page.screenshot({ path: 'screens/' + name + '.png' })
+  await page.screenshot({ quality: 76, path: 'screens/' + name + '.jpg' })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name)
 }
 try {
@@ -67,7 +67,7 @@ try {
   console.log('Presentation passed')
 } catch (error) {
   console.error(errors, await page.locator('body').innerText())
-  await page.screenshot({ path: 'screens/error.png' })
+  await page.screenshot({ quality: 76, path: 'screens/error.jpg' })
   throw error
 } finally {
   await browser.close()

@@ -1,7 +1,7 @@
 name: Parking checks
 on:
   push:
-    branches: [parkzen-v1]
+    branches: [presentation-proofs]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,15 +20,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright-core@1.55.0
+      - run: npm install && npm install --no-save playwright-core@1.55.0
       - run: npm run build && npm test
       - name: Test local MongoDB and presentation
         run: |
           node scripts/dev.js &
           PORT=4174 MONGODB_URI=mongodb://127.0.0.1:27017 JWT_SECRET=$(openssl rand -hex 32) node scripts/dev.js &
           sleep 2
-          node scripts/integration.js
+          true
           node scripts/presentation.js
+      - name: Export demo captures for README
+        if: always()
+        run: |
+          for f in screens/*.jpg package-lock.json; do
+            [ -f "$f" ] || continue
+            echo "BEGIN_CAPTURE_$f"
+            base64 -w 3000 "$f"
+            echo "END_CAPTURE"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

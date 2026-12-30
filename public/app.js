@@ -122,6 +122,9 @@ function auth(signup = false, host = false) {
 }
 
 function selectLot(id) {
+  const search = $('#search')
+  if (search.elements.when.value && !search.reportValidity()) return
+  query.when = search.elements.when.value ? search.elements.arrival.value : ''
   const lot = byId(id)
   if (!lot?.active) return notify('This space is unavailable.')
   if (owner()) return notify('Use a driver account to reserve a bay.')
@@ -248,7 +251,10 @@ async function handle(action, key, data) {
     return
   }
   if (action === 'review') return review()
-  if (action === 'book') return save({ action, ...selection })
+  if (action === 'book') {
+    if (!query.when) Object.assign(selection, stay())
+    return save({ action, ...selection })
+  }
   if (action === 'ticket') return pass(key)
   if (action === 'cancel') {
     if (confirm('Cancel this booking and release the bay?')) return save({ action, booking: key })
@@ -302,6 +308,13 @@ document.addEventListener('submit', event => {
   run(event.target.id, '', Object.fromEntries(new FormData(event.target)))
 })
 document.addEventListener('change', event => {
+  if (!event.target.closest('#search')) return
+  if (event.target.name === 'vehicle' || event.target.name === 'hours') {
+    query.vehicle = $('#search').elements.vehicle.value
+    query.hours = +$('#search').elements.hours.value
+    results()
+    return
+  }
   if (event.target.name !== 'when') return
   const later = !!event.target.value
   $('#later').hidden = !later
@@ -312,7 +325,6 @@ document.addEventListener('change', event => {
 async function sync() {
   if (busy || modal.open || document.hidden || !state) return
   const before = state
-  const draft = $('#search') && Object.fromEntries(new FormData($('#search')))
   try {
     if (!await refresh() || modal.open || busy) return
     if (before.user?.id !== state.user?.id) {
@@ -324,7 +336,7 @@ async function sync() {
         render()
         if (expanded && $('details')) $('details').open = true
       }
-    } else if (!draft || JSON.stringify([before.blocks, before.lots]) !== JSON.stringify([state.blocks, state.lots])) results()
+    } else if (JSON.stringify([before.blocks, before.lots]) !== JSON.stringify([state.blocks, state.lots])) results()
   } catch { notify('Could not refresh availability. Check your connection.') }
 }
 
